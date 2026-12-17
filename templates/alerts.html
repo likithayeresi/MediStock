@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Alerts &amp; Notifications{% endblock %}
+{% block page_title %}Automated Alerts &amp; Email Center{% endblock %}
+{% block page_subtitle %}Monitor low-stock and expiry alerts and trigger email notifications{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Email Trigger Card -->
+    <div class="col-lg-6">
+        <div class="card p-4 h-100">
+            <h6 class="fw-bold text-primary-emphasis mb-2">
+                <i class="bi bi-envelope-paper me-2 text-primary"></i>Email Alert Dispatch
+            </h6>
+            <p class="small text-muted mb-3">
+                Current Mode:
+                <span class="badge {% if email_enabled %}bg-success{% else %}bg-secondary{% endif %}">
+                    {{ "Live SMTP Enabled" if email_enabled else "Simulation Mode (Local Safe Testing)" }}
+                </span>
+            </p>
+
+            <form method="POST" action="{{ url_for('send_alerts_now') }}">
+                <div class="mb-3">
+                    <label for="recipient_email" class="form-label small fw-medium">Recipient Email Address</label>
+                    <input type="email" class="form-control" id="recipient_email" name="recipient_email"
+                           value="{{ default_recipient }}" placeholder="pharmacist@example.com">
+                    <div class="form-text">
+                        To send real emails, set <code>ENABLE_EMAIL_ALERTS=True</code> and SMTP credentials in <code>.env</code>.
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-medistock">
+                    <i class="bi bi-send me-1"></i> Run Monitoring Check &amp; Send Alert
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Active Warning Summary Card -->
+    <div class="col-lg-6">
+        <div class="card p-4 h-100">
+            <h6 class="fw-bold text-primary-emphasis mb-3">
+                <i class="bi bi-shield-exclamation me-2 text-warning"></i>Current Active Warnings
+            </h6>
+            <div class="row g-2 text-center">
+                <div class="col-4">
+                    <div class="p-3 rounded bg-warning bg-opacity-10 border border-warning">
+                        <div class="fs-3 fw-bold text-warning-emphasis">{{ summary.low_stock_count }}</div>
+                        <div class="small text-muted">Low Stock</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-3 rounded bg-danger bg-opacity-10 border border-danger">
+                        <div class="fs-3 fw-bold text-danger">{{ summary.expired_count }}</div>
+                        <div class="small text-muted">Expired</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-3 rounded bg-info bg-opacity-10 border border-info">
+                        <div class="fs-3 fw-bold text-info-emphasis">{{ summary.nearing_expiry_count }}</div>
+                        <div class="small text-muted">Nearing Expiry</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alert History Log Table -->
+<div class="card">
+    <div class="card-header bg-white py-3">
+        <h6 class="mb-0 fw-bold text-primary-emphasis">
+            <i class="bi bi-clock-history me-2 text-success"></i>Automated Alert History Log
+        </h6>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 small">
+            <thead>
+                <tr>
+                    <th>Log ID</th>
+                    <th>Type</th>
+                    <th>Medicine</th>
+                    <th>Message</th>
+                    <th>Timestamp (UTC)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td class="text-muted">{{ log.alert_id }}</td>
+                    <td>
+                        <span class="badge {% if 'EXPIRED' in log.alert_type or 'OUT_OF_STOCK' in log.alert_type %}bg-danger{% elif 'LOW_STOCK' in log.alert_type or 'WARNING' in log.alert_type %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">
+                            {{ log.alert_type }}
+                        </span>
+                    </td>
+                    <td>{{ log.medicine_name or "-" }}</td>
+                    <td>{{ log.message }}</td>
+                    <td class="text-muted">{{ log.created_at }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No alert logs recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Inventory Dashboard{% endblock %}
+{% block page_subtitle %}Real-time overview of stock health, low-stock warnings, and expiry status{% endblock %}
+
+{% block content %}
+<!-- Top Automated Alert Banner -->
+{% if summary.expired_count > 0 or summary.low_stock_count > 0 or summary.nearing_expiry_count > 0 %}
+<div class="alert alert-warning border-start border-4 border-warning d-flex flex-wrap align-items-center justify-content-between gap-2 shadow-sm mb-4">
+    <div>
+        <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+        <strong>Automated Monitoring Alert:</strong>
+        {{ summary.expired_count }} expired,
+        {{ summary.low_stock_count }} low-stock, and
+        {{ summary.nearing_expiry_count }} nearing expiry medicine(s) need attention.
+    </div>
+    <a href="{{ url_for('alerts_page') }}" class="btn btn-sm btn-warning fw-semibold">
+        <i class="bi bi-envelope-exclamation me-1"></i> View &amp; Send Email Alert
+    </a>
+</div>
+{% else %}
+<div class="alert badge-soft-green d-flex align-items-center shadow-sm mb-4">
+    <i class="bi bi-check-circle-fill text-success me-2"></i>
+    <strong>All Good:</strong> All medicines are sufficiently stocked and within valid expiry dates.
+</div>
+{% endif %}
+
+<!-- 5 KPI Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium">Total Medicines</div>
+                    <div class="fs-2 fw-bold text-primary mt-1">{{ summary.total_medicines }}</div>
+                    <div class="small text-muted">Catalog items</div>
+                </div>
+                <div class="kpi-icon kpi-blue"><i class="bi bi-capsule"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl">
+        <div class="kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small fw-medium">Available Stock</div>
+                    <div class="fs-2 fw-bold text-success mt-1">{{ summary.available_stock_units }}</div>
+                    <div class="small text-muted">{{ summary.available_medicine_types }} types in stock</div>
+                </div>
+                <div class="kpi-icon kpi-green"><i class="bi bi-boxes"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl">
+        <a href="{{ url_for('medicines_list', filter='low_stock') }}" class="text-decoration-none">
+            <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small fw-medium">Low-Stock Medicines</div>
+                        <div class="fs-2 fw-bold text-warning mt-1">{{ summary.low_stock_count }}</div>
+                        <div class="small text-muted">Below minimum level</div>
+                    </div>
+                    <div class="kpi-icon kpi-amber"><i class="bi bi-graph-down-arrow"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl">
+        <a href="{{ url_for('medicines_list', filter='expired') }}" class="text-decoration-none">
+            <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small fw-medium">Expired Medicines</div>
+                        <div class="fs-2 fw-bold text-danger mt-1">{{ summary.expired_count }}</div>
+                        <div class="small text-muted">Remove from shelf</div>
+                    </div>
+                    <div class="kpi-icon kpi-red"><i class="bi bi-calendar-x"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl">
+        <a href="{{ url_for('medicines_list', filter='nearing_expiry') }}" class="text-decoration-none">
+            <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="text-muted small fw-medium">Nearing Expiry</div>
+                        <div class="fs-2 fw-bold text-info mt-1">{{ summary.nearing_expiry_count }}</div>
+                        <div class="small text-muted">Within {{ expiry_warning_days }} days</div>
+                    </div>
+                    <div class="kpi-icon kpi-teal"><i class="bi bi-hourglass-split"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Chart + Quick Actions Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card p-3 h-100">
+            <h6 class="fw-bold text-primary-emphasis mb-3">
+                <i class="bi bi-pie-chart me-2 text-primary"></i>Inventory Health Overview
+            </h6>
+            <div style="height: 240px;">
+                <canvas id="inventoryHealthChart"
+                        data-healthy="{{ summary.healthy_count }}"
+                        data-low-stock="{{ summary.low_stock_count }}"
+                        data-nearing="{{ summary.nearing_expiry_count }}"
+                        data-expired="{{ summary.expired_count }}"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold text-primary-emphasis mb-0">
+                    <i class="bi bi-lightning-charge me-2 text-success"></i>Quick Actions &amp; Recent Logs
+                </h6>
+                <span class="badge badge-soft-blue">Value: ${{ "%.2f"|format(summary.total_inventory_value) }}</span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <a href="{{ url_for('add_medicine') }}" class="btn btn-medistock btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i> Add New Medicine
+                </a>
+                <a href="{{ url_for('medicines_list') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-search me-1"></i> Search &amp; Manage Stock
+                </a>
+                <a href="{{ url_for('reports') }}" class="btn btn-mint btn-sm">
+                    <i class="bi bi-download me-1"></i> View Reports / Export CSV
+                </a>
+            </div>
+
+            <div class="list-group list-group-flush small">
+                {% for log in recent_logs %}
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <span class="badge bg-light text-dark border me-1">{{ log.alert_type }}</span>
+                        {{ log.message }}
+                    </div>
+                    <span class="text-muted text-nowrap">{{ log.created_at }}</span>
+                </div>
+                {% else %}
+                <div class="text-muted py-3">No alert activity recorded yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Warning Tables -->
+<div class="row g-4">
+    <!-- Low Stock Table -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold text-warning-emphasis">
+                    <i class="bi bi-exclamation-circle-fill text-warning me-2"></i>Low-Stock Alerts
+                </h6>
+                <a href="{{ url_for('medicines_list', filter='low_stock') }}" class="small text-decoration-none">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Qty / Min</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for med in low_stock %}
+                        <tr class="row-low-stock">
+                            <td>
+                                <div class="fw-semibold">{{ med.name }}</div>
+                                <span class="text-muted">{{ med.medicine_id }}</span>
+                            </td>
+                            <td><strong>{{ med.quantity }}</strong> / {{ med.min_stock_level }}</td>
+                            <td><span class="badge bg-{{ med.stock_badge }}">{{ med.stock_status }}</span></td>
+                            <td>
+                                <a href="{{ url_for('edit_medicine', medicine_id=med.medicine_id) }}" class="btn btn-sm btn-outline-primary">
+                                    Restock
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">No low-stock medicines right now.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expired & Nearing Expiry Table -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold text-danger">
+                    <i class="bi bi-calendar2-x-fill text-danger me-2"></i>Expiry Monitoring
+                </h6>
+                <a href="{{ url_for('reports') }}" class="small text-decoration-none">Expiry Report</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Expiry Date</th>
+                            <th>Qty</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for med in expired %}
+                        <tr class="row-expired">
+                            <td>
+                                <div class="fw-semibold">{{ med.name }}</div>
+                                <span class="text-muted">{{ med.medicine_id }}</span>
+                            </td>
+                            <td>{{ med.expiry_date }}</td>
+                            <td>{{ med.quantity }}</td>
+                            <td><span class="badge bg-danger">Expired</span></td>
+                        </tr>
+                        {% endfor %}
+
+                        {% for med in nearing_expiry %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ med.name }}</div>
+                                <span class="text-muted">{{ med.medicine_id }}</span>
+                            </td>
+                            <td>{{ med.expiry_date }}</td>
+                            <td>{{ med.quantity }}</td>
+                            <td><span class="badge bg-warning text-dark">{{ med.expiry_status }}</span></td>
+                        </tr>
+                        {% endfor %}
+
+                        {% if not expired and not nearing_expiry %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">No expired or near-expiry medicines.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

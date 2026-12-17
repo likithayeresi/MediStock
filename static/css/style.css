@@ -1,0 +1,292 @@
+/* ============================================================
+   MediStock Custom Stylesheet
+   Color Palette: Medical Blue, Crisp White, and Light Green
+   ============================================================ */
+
+:root {
+    --ms-blue: #1565c0;
+    --ms-blue-light: #e8f1fd;
+    --ms-blue-dark: #0d47a1;
+    --ms-green: #1b9e6b;
+    --ms-green-light: #e6f7f0;
+    --ms-bg: #f4f8fc;
+    --ms-card-bg: #ffffff;
+    --ms-border: #dce7f3;
+    --ms-text: #1e293b;
+    --ms-muted: #64748b;
+    --sidebar-width: 255px;
+}
+
+body {
+    background-color: var(--ms-bg);
+    color: var(--ms-text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+}
+
+/* ---------- Layout: Sidebar + Main Content ---------- */
+
+.app-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: var(--sidebar-width);
+    background: linear-gradient(180deg, #0d47a1 0%, #1565c0 65%, #16807b 100%);
+    color: #ffffff;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s ease-in-out;
+    z-index: 1040;
+}
+
+.sidebar-brand {
+    padding: 1.35rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background-color: var(--ms-green-light);
+    color: var(--ms-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.sidebar-nav {
+    padding: 1rem 0.75rem;
+    flex-grow: 1;
+}
+
+.sidebar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.88);
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    margin-bottom: 0.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 500;
+    transition: all 0.18s ease;
+}
+
+.sidebar-nav .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+.sidebar-nav .nav-link.active {
+    background-color: #ffffff;
+    color: var(--ms-blue-dark);
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.sidebar-footer {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 0.82rem;
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.main-area {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.topbar {
+    background-color: var(--ms-card-bg);
+    border-bottom: 1px solid var(--ms-border);
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.page-content {
+    padding: 1.5rem;
+    flex-grow: 1;
+}
+
+/* ---------- Cards & KPI Widgets ---------- */
+
+.card {
+    background-color: var(--ms-card-bg);
+    border: 1px solid var(--ms-border);
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(21, 101, 192, 0.05);
+}
+
+.kpi-card {
+    border-radius: 14px;
+    border: 1px solid var(--ms-border);
+    background: #ffffff;
+    padding: 1.15rem 1.2rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    height: 100%;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(21, 101, 192, 0.09);
+}
+
+.kpi-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+}
+
+.kpi-blue {
+    background-color: var(--ms-blue-light);
+    color: var(--ms-blue);
+}
+
+.kpi-green {
+    background-color: var(--ms-green-light);
+    color: var(--ms-green);
+}
+
+.kpi-amber {
+    background-color: #fff6db;
+    color: #b45309;
+}
+
+.kpi-red {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.kpi-teal {
+    background-color: #e0f7fa;
+    color: #0e7490;
+}
+
+/* ---------- Buttons & Pills ---------- */
+
+.btn-medistock {
+    background-color: var(--ms-blue);
+    border-color: var(--ms-blue);
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.btn-medistock:hover {
+    background-color: var(--ms-blue-dark);
+    border-color: var(--ms-blue-dark);
+    color: #ffffff;
+}
+
+.btn-mint {
+    background-color: var(--ms-green);
+    border-color: var(--ms-green);
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.btn-mint:hover {
+    background-color: #158056;
+    border-color: #158056;
+    color: #ffffff;
+}
+
+.badge-soft-green {
+    background-color: var(--ms-green-light);
+    color: #116947;
+    border: 1px solid #b8ebd5;
+}
+
+.badge-soft-blue {
+    background-color: var(--ms-blue-light);
+    color: var(--ms-blue-dark);
+    border: 1px solid #bfd8fc;
+}
+
+/* ---------- Tables ---------- */
+
+.table thead th {
+    background-color: #f0f6fd;
+    color: var(--ms-blue-dark);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid var(--ms-border);
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.row-expired {
+    background-color: #fff5f5 !important;
+}
+
+.row-low-stock {
+    background-color: #fffbeb !important;
+}
+
+/* ---------- Auth Pages (Login & Register) ---------- */
+
+.auth-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #e8f1fd 0%, #ffffff 50%, #e6f7f0 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    border-radius: 18px;
+    border: 1px solid var(--ms-border);
+    box-shadow: 0 14px 35px rgba(13, 71, 161, 0.1);
+}
+
+/* ---------- Responsive Mobile Sidebar ---------- */
+
+@media (max-width: 991.98px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 1035;
+    }
+
+    .sidebar-backdrop.show {
+        display: block;
+    }
+}

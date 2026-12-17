@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}{{ "Add Medicine" if mode == "add" else "Edit Medicine" }}{% endblock %}
+{% block page_title %}{{ "Add New Medicine" if mode == "add" else "Update Medicine Details" }}{% endblock %}
+{% block page_subtitle %}{{ "Register a new medicine into inventory" if mode == "add" else "Modify stock quantity, price, or expiry details" }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <form method="POST"
+                  action="{{ url_for('add_medicine') if mode == 'add' else url_for('edit_medicine', medicine_id=medicine.medicine_id) }}">
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="medicine_id" class="form-label fw-medium">Medicine ID</label>
+                        <input type="text" class="form-control" id="medicine_id" name="medicine_id"
+                               value="{{ medicine.get('medicine_id', '') }}"
+                               placeholder="Auto-generated if blank (e.g. MED-1009)"
+                               {% if mode == 'edit' %}readonly{% endif %}>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label for="name" class="form-label fw-medium">Medicine Name *</label>
+                        <input type="text" class="form-control" id="name" name="name"
+                               value="{{ medicine.get('name', '') }}"
+                               placeholder="e.g. Paracetamol 500mg" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="category" class="form-label fw-medium">Category</label>
+                        <input type="text" class="form-control" id="category" name="category"
+                               value="{{ medicine.get('category', 'General') }}"
+                               placeholder="Tablet, Syrup, Antibiotic...">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="quantity" class="form-label fw-medium">Available Quantity *</label>
+                        <input type="number" class="form-control" id="quantity" name="quantity"
+                               min="0" value="{{ medicine.get('quantity', 0) }}" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="min_stock_level" class="form-label fw-medium">Minimum Stock Alert Level *</label>
+                        <input type="number" class="form-control" id="min_stock_level" name="min_stock_level"
+                               min="0" value="{{ medicine.get('min_stock_level', 20) }}" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="price" class="form-label fw-medium">Unit Price ($) *</label>
+                        <input type="number" step="0.01" min="0" class="form-control" id="price" name="price"
+                               value="{{ medicine.get('price', '') }}" placeholder="0.00" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="manufacturing_date" class="form-label fw-medium">Manufacturing Date *</label>
+                        <input type="date" class="form-control" id="manufacturing_date" name="manufacturing_date"
+                               value="{{ medicine.get('manufacturing_date', '') }}" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="expiry_date" class="form-label fw-medium">Expiry Date *</label>
+                        <input type="date" class="form-control" id="expiry_date" name="expiry_date"
+                               value="{{ medicine.get('expiry_date', '') }}" required>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="{{ url_for('medicines_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-medistock px-4">
+                        <i class="bi bi-save me-1"></i>
+                        {{ "Save Medicine" if mode == "add" else "Update Medicine" }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

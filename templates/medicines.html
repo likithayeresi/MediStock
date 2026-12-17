@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Medicines{% endblock %}
+{% block page_title %}Medicine Inventory{% endblock %}
+{% block page_subtitle %}Search, add, update, adjust stock quantities, and monitor expiry dates{% endblock %}
+
+{% block content %}
+<div class="card p-3 mb-4">
+    <div class="row g-3 align-items-center">
+        <!-- Search Form (Server + Live JS filter) -->
+        <div class="col-md-5">
+            <form method="GET" action="{{ url_for('medicines_list') }}" class="input-group">
+                <input type="hidden" name="filter" value="{{ status_filter }}">
+                <span class="input-group-text bg-light"><i class="bi bi-search text-primary"></i></span>
+                <input type="text" id="liveSearchInput" name="search" class="form-control"
+                       value="{{ search_query }}" placeholder="Search by medicine name, ID, or category...">
+                <button class="btn btn-medistock" type="submit">Search</button>
+            </form>
+        </div>
+
+        <!-- Status Filter Buttons -->
+        <div class="col-md-5 d-flex flex-wrap gap-1">
+            <a href="{{ url_for('medicines_list', filter='all', search=search_query) }}"
+               class="btn btn-sm {% if status_filter == 'all' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                All
+            </a>
+            <a href="{{ url_for('medicines_list', filter='in_stock', search=search_query) }}"
+               class="btn btn-sm {% if status_filter == 'in_stock' %}btn-success{% else %}btn-outline-success{% endif %}">
+                Healthy
+            </a>
+            <a href="{{ url_for('medicines_list', filter='low_stock', search=search_query) }}"
+               class="btn btn-sm {% if status_filter == 'low_stock' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+                Low Stock
+            </a>
+            <a href="{{ url_for('medicines_list', filter='nearing_expiry', search=search_query) }}"
+               class="btn btn-sm {% if status_filter == 'nearing_expiry' %}btn-info text-white{% else %}btn-outline-info{% endif %}">
+                Nearing Expiry
+            </a>
+            <a href="{{ url_for('medicines_list', filter='expired', search=search_query) }}"
+               class="btn btn-sm {% if status_filter == 'expired' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                Expired
+            </a>
+        </div>
+
+        <div class="col-md-2 text-md-end">
+            <a href="{{ url_for('add_medicine') }}" class="btn btn-mint w-100">
+                <i class="bi bi-plus-circle me-1"></i> Add
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Medicines Table -->
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Medicine Name</th>
+                    <th>Category</th>
+                    <th>Quantity (+/-)</th>
+                    <th>Price</th>
+                    <th>Mfg Date</th>
+                    <th>Expiry Date</th>
+                    <th>Stock Status</th>
+                    <th>Expiry Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="medicinesTableBody">
+                {% for med in medicines %}
+                <tr data-medicine-row="true"
+                    data-search-text="{{ (med.medicine_id ~ ' ' ~ med.name ~ ' ' ~ med.category)|lower }}"
+                    class="{% if med.is_expired %}row-expired{% elif med.is_low_stock %}row-low-stock{% endif %}">
+                    <td class="fw-semibold text-primary">{{ med.medicine_id }}</td>
+                    <td class="fw-semibold">{{ med.name }}</td>
+                    <td><span class="badge badge-soft-blue">{{ med.category }}</span></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-secondary py-0 px-2 js-stock-adjust"
+                                    data-id="{{ med.medicine_id }}" data-delta="-1" title="Decrease by 1">-</button>
+                            <span id="qty-{{ med.medicine_id }}" class="fw-bold px-2">{{ med.quantity }}</span>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-success py-0 px-2 js-stock-adjust"
+                                    data-id="{{ med.medicine_id }}" data-delta="1" title="Increase by 1">+</button>
+                        </div>
+                        <small class="text-muted">Min: {{ med.min_stock_level }}</small>
+                    </td>
+                    <td>${{ "%.2f"|format(med.price) }}</td>
+                    <td>{{ med.manufacturing_date }}</td>
+                    <td>{{ med.expiry_date }}</td>
+                    <td>
+                        <span id="stock-badge-{{ med.medicine_id }}" class="badge bg-{{ med.stock_badge }}">
+                            {{ med.stock_status }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge bg-{{ med.expiry_badge }}">{{ med.expiry_status }}</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ url_for('edit_medicine', medicine_id=med.medicine_id) }}"
+                           class="btn btn-sm btn-outline-primary" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form method="POST"
+                              action="{{ url_for('delete_medicine', medicine_id=med.medicine_id) }}"
+                              class="d-inline js-delete-form"
+                              data-name="{{ med.name }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="10" class="text-center text-muted py-5">
+                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                        No medicines matched your search or filter.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
